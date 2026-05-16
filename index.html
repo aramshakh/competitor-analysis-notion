@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Competitor Analysis — Notion-style Review</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f6f5f4;
+      --text: rgba(0,0,0,0.95);
+      --text-muted: #615d59;
+      --text-light: #a39e98;
+      --line: rgba(0,0,0,0.1);
+      --blue: #0075de;
+      --blue-pressed: #005bab;
+      --badge-bg: #f2f9ff;
+      --badge-text: #097fe8;
+      --green-bg: #eef8ef;
+      --green-text: #1e8b39;
+      --orange-bg: #fff2e8;
+      --orange-text: #c24c00;
+      --shadow: rgba(0,0,0,0.04) 0px 4px 18px, rgba(0,0,0,0.027) 0px 2.025px 7.85px, rgba(0,0,0,0.02) 0px 0.8px 2.93px, rgba(0,0,0,0.01) 0px 0.175px 1.04px;
+      --shadow-deep: rgba(0,0,0,0.01) 0px 1px 3px, rgba(0,0,0,0.02) 0px 3px 7px, rgba(0,0,0,0.02) 0px 7px 15px, rgba(0,0,0,0.04) 0px 14px 28px, rgba(0,0,0,0.05) 0px 23px 52px;
+      --radius-sm: 4px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --max: 1240px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    a { color: inherit; text-decoration: none; }
+    .page { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { position: sticky; top: 0; height: 100vh; padding: 24px 16px; border-right: 1px solid var(--line); background: linear-gradient(180deg, #fff 0%, #fcfbfb 100%); }
+    .sidebar h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 8px; }
+    .sidebar p { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
+    .nav-section { margin-bottom: 22px; }
+    .nav-label { color: var(--text-light); font-size: 12px; font-weight: 600; letter-spacing: 0.12px; text-transform: uppercase; margin-bottom: 8px; }
+    .nav-list { display: grid; gap: 4px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--text-muted); font-size: 14px; transition: background .18s ease, color .18s ease; }
+    .nav-item:hover, .nav-item.active { background: var(--bg-soft); color: var(--text); }
+    .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--text-light); flex: none; }
+    .main { min-width: 0; }
+    .topbar { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 28px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); }
+    .breadcrumbs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--text-muted); font-size: 14px; }
+    .breadcrumbs span:last-child { color: var(--text); font-weight: 600; }
+    .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill, .filter-btn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0.125px; border: 1px solid transparent; background: var(--badge-bg); color: var(--badge-text); }
+    .filter-btn { background: #fff; color: var(--text-muted); border-color: var(--line); cursor: pointer; transition: all .18s ease; }
+    .filter-btn:hover { background: var(--bg-soft); color: var(--text); }
+    .filter-btn.active { background: var(--badge-bg); color: var(--badge-text); border-color: rgba(9,127,232,0.16); }
+    .button-primary { background: var(--blue); color: #fff; border: 1px solid transparent; border-radius: 4px; padding: 8px 16px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .18s ease, transform .1s ease; }
+    .button-primary:hover { background: var(--blue-pressed); }
+    .button-primary:active { transform: scale(0.98); }
+    .content { max-width: var(--max); margin: 0 auto; padding: 36px 28px 64px; }
+    .hero { padding: 24px 0 36px; display: grid; gap: 18px; }
+    .hero h2 { font-size: clamp(40px, 6vw, 64px); line-height: 1; font-weight: 700; letter-spacing: -2.125px; max-width: 900px; text-wrap: pretty; }
+    .hero p { max-width: 760px; color: var(--text-muted); font-size: 20px; font-weight: 500; line-height: 1.4; letter-spacing: -0.125px; text-wrap: pretty; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .section { padding: 44px 0; border-top: 1px solid var(--line); }
+    .section-soft { margin: 0 -28px; padding: 56px 28px; background: var(--bg-soft); border-top: 1px solid transparent; }
+    .section-header { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 24px; }
+    .section-title { font-size: clamp(28px, 3vw, 48px); line-height: 1; letter-spacing: -1.5px; font-weight: 700; }
+    .section-subtitle { margin-top: 10px; max-width: 760px; color: var(--text-muted); font-size: 16px; }
+    .grid { display: grid; gap: 18px; }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 20px; }
+    .card.featured { border-radius: 16px; box-shadow: var(--shadow-deep); }
+    .metric { display: flex; flex-direction: column; gap: 10px; min-height: 168px; justify-content: space-between; }
+    .metric .value { font-size: 42px; line-height: 1; font-weight: 700; letter-spacing: -1px; }
+    .metric .label { font-size: 14px; color: var(--text-light); font-weight: 600; text-transform: uppercase; }
+    .metric .note { color: var(--text-muted); font-size: 15px; }
+    .matrix { overflow: hidden; padding: 0; }
+    .matrix-head, .matrix-row { display: grid; grid-template-columns: 1.35fr repeat(4, minmax(110px, 1fr)); }
+    .matrix-head { background: #fbfbfa; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.12px; }
+    .matrix-head div, .matrix-row div { padding: 14px 16px; border-right: 1px solid rgba(0,0,0,0.06); }
+    .matrix-head div:last-child, .matrix-row div:last-child { border-right: none; }
+    .matrix-row { border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 15px; align-items: center; }
+    .matrix-row:last-child { border-bottom: none; }
+    .muted { color: var(--text-muted); }
+    .score { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.125px; background: var(--badge-bg); color: var(--badge-text); }
+    .score.warn { background: var(--orange-bg); color: var(--orange-text); }
+    .score.good { background: var(--green-bg); color: var(--green-text); }
+    .comp-card { display: grid; gap: 16px; min-height: 280px; }
+    .comp-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    .comp-name { font-size: 22px; line-height: 1.27; letter-spacing: -0.25px; font-weight: 700; }
+    .comp-tagline { color: var(--text-muted); font-size: 15px; }
+    .list { display: grid; gap: 10px; }
+    .list-item { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; font-size: 15px; color: var(--text-muted); }
+    .list-item strong { color: var(--text); }
+    .toggle-panel { display: none; }
+    .toggle-panel.active { display: block; }
+    .two-col-note { display: grid; grid-template-columns: 1.25fr .95fr; gap: 18px; }
+    .note-block { padding: 18px 18px 0; }
+    .note-block h4 { font-size: 14px; color: var(--text-light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12px; margin-bottom: 8px; }
+    .note-block p, .note-block li { font-size: 16px; color: var(--text-muted); }
+    .note-block ul { padding-left: 18px; display: grid; gap: 8px; margin-bottom: 18px; }
+    .insight-callout { padding: 18px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+    .insight-callout strong { display: block; margin-bottom: 8px; font-size: 16px; }
+    .footer-note { margin-top: 18px; color: var(--text-light); font-size: 13px; }
+    .mobile-nav { display: none; margin-bottom: 18px; overflow: auto; gap: 10px; padding-bottom: 4px; }
+    .mobile-nav a { white-space: nowrap; font-size: 14px; color: var(--text-muted); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; }
+    @media (max-width: 1080px) { .page { grid-template-columns: 1fr; } .sidebar { display: none; } .mobile-nav { display: flex; } .grid-4, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two-col-note { grid-template-columns: 1fr; } .matrix-head, .matrix-row { grid-template-columns: 1.6fr repeat(4, minmax(92px, 1fr)); } }
+    @media (max-width: 760px) { .topbar { padding: 14px 16px; } .content { padding: 24px 16px 48px; } .section-soft { margin: 0 -16px; padding: 40px 16px; } .hero h2 { letter-spacing: -1.4px; } .hero p { font-size: 18px; } .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } .matrix-head { display: none; } .matrix-row { grid-template-columns: 1fr 1fr; gap: 0; } .matrix-row div { border-right: none; border-bottom: 1px solid rgba(0,0,0,0.05); } .matrix-row div:first-child { grid-column: 1 / -1; font-weight: 600; color: var(--text); background: #fbfbfa; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <aside class="sidebar">
+      <h1>Competitor review</h1>
+      <p>Спокойный Notion-style шаблон, чтобы быстро смотреть рынок без слайдового цирка.</p>
+      <div class="nav-section">
+        <div class="nav-label">Секции</div>
+        <div class="nav-list">
+          <a class="nav-item active" href="#overview"><span class="dot"></span>Overview</a>
+          <a class="nav-item" href="#scoreboard"><span class="dot"></span>Scoreboard</a>
+          <a class="nav-item" href="#competitors"><span class="dot"></span>Competitors</a>
+          <a class="nav-item" href="#deep-dive"><span class="dot"></span>Deep dive</a>
+          <a class="nav-item" href="#takeaways"><span class="dot"></span>Takeaways</a>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Как использовать</div>
+        <div class="nav-list">
+          <div class="nav-item"><span class="dot"></span>Подставь реальные названия</div>
+          <div class="nav-item"><span class="dot"></span>Замени placeholder-оценки</div>
+          <div class="nav-item"><span class="dot"></span>Оставь только полезные критерии</div>
+        </div>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><span>›</span><span>Strategy</span><span>›</span><span>Competitor analysis</span></div>
+        <div class="toolbar"><span class="pill">Draft review</span><button class="button-primary" onclick="document.getElementById('takeaways').scrollIntoView({behavior:'smooth'})">Jump to key takeaways</button></div>
+      </div>
+      <div class="content">
+        <div class="mobile-nav"><a href="#overview">Overview</a><a href="#scoreboard">Scoreboard</a><a href="#competitors">Competitors</a><a href="#deep-dive">Deep dive</a><a href="#takeaways">Takeaways</a></div>
+        <section class="hero" id="overview">
+          <div class="hero-meta"><span class="pill">Market map</span><span class="pill">Q2 snapshot</span><span class="pill">Editable HTML</span></div>
+          <h2>Конкурентный анализ, который выглядит как аккуратная страница в Notion, а не как бессонная презентация.</h2>
+          <p>Собрал структуру для просмотра конкурентов: краткая картина рынка, scoreboard, карточки игроков, переключаемые deep-dive блоки и финальные выводы. Можно открыть локально и сразу править под свои данные.</p>
+        </section>
+        <section class="section" id="market-snapshot">
+          <div class="section-header"><div><h3 class="section-title">Рыночный снимок</h3><p class="section-subtitle">Быстрый верхнеуровневый взгляд: где рынок перегрет, кто давит в enterprise, у кого сильнее distribution, и где у вас окно для захода.</p></div></div>
+          <div class="grid grid-4">
+            <div class="card metric"><div><div class="label">Main wedge</div><div class="value">AI ops</div></div><div class="note">Большинство игроков продают автоматизацию как скорость. Меньше — как качество решений.</div></div>
+            <div class="card metric"><div><div class="label">Crowded zone</div><div class="value">Mid-market</div></div><div class="note">Самая шумная категория: дешёвые обещания, одинаковые лендинги, мало реального moat.</div></div>
+            <div class="card metric"><div><div class="label">Best moat</div><div class="value">Data loop</div></div><div class="note">Настоящая защита не в UI, а в данных, workflow lock-in и точности под конкретный use case.</div></div>
+            <div class="card metric"><div><div class="label">Open gap</div><div class="value">Trust</div></div><div class="note">Много кто обещает умный copilot. Мало кто доказывает надёжность, ROI и контроль качества.</div></div>
+          </div>
+        </section>
+        <section class="section section-soft" id="scoreboard">
+          <div class="section-header"><div><h3 class="section-title">Scoreboard</h3><p class="section-subtitle">Сводная таблица для быстрого сканирования. Оценки демонстрационные — подставь свои, когда будет фактура.</p></div></div>
+          <div class="card matrix featured">
+            <div class="matrix-head"><div>Критерий</div><div>Competitor A</div><div>Competitor B</div><div>Competitor C</div><div>You</div></div>
+            <div class="matrix-row"><div>Clarity of positioning</div><div><span class="score">8/10</span></div><div><span class="score warn">6/10</span></div><div><span class="score">7/10</span></div><div><span class="score good">9/10</span></div></div>
+            <div class="matrix-row"><div>Proof / trust</div><div><span class="score warn">5/10</span></div><div><span class="score">7/10</span></div><div><span class="score warn">6/10</span></div><div><span class="score good">8/10</span></div></div>
+            <div class="matrix-row"><div>Distribution strength</div><div><span class="score good">9/10</span></div><div><span class="score">8/10</span></div><div><span class="score warn">5/10</span></div><div><span class="score warn">4/10</span></div></div>
+            <div class="matrix-row"><div>Product depth</div><div><span class="score">7/10</span></div><div><span class="score warn">6/10</span></div><div><span class="score good">8/10</span></div><div><span class="score good">8/10</span></div></div>
+            <div class="matrix-row"><div>Enterprise readiness</div><div><span class="score">7/10</span></div><div><span class="score good">8/10</span></div><div><span class="score warn">5/10</span></div><div><span class="score">7/10</span></div></div>
+            <div class="matrix-row"><div>Moat durability</div><div><span class="score warn">5/10</span></div><div><span class="score warn">6/10</span></div><div><span class="score">7/10</span></div><div><span class="score good">8/10</span></div></div>
+          </div>
+          <div class="footer-note">Совет: если хочешь честную страницу, выкинь половину критериев. Обычно 5–7 хватает. Остальное — красиво маскирует туман.</div>
+        </section>
+        <section class="section" id="competitors">
+          <div class="section-header"><div><h3 class="section-title">Карточки игроков</h3><p class="section-subtitle">Формат для чтения одним экраном: позиционирование, сильная сторона, слабое место, и что делать с этим тебе.</p></div></div>
+          <div class="grid grid-3">
+            <article class="card comp-card"><div class="comp-top"><div><div class="comp-name">Competitor A</div><div class="comp-tagline">Шумный market leader с сильным distribution.</div></div><span class="pill">Category king</span></div><div class="list"><div class="list-item"><span>—</span><div><strong>Позиционирование:</strong> продаёт скорость, масштаб и “all-in-one”.</div></div><div class="list-item"><span>—</span><div><strong>Сила:</strong> узнаваемый бренд и агрессивный go-to-market.</div></div><div class="list-item"><span>—</span><div><strong>Слабость:</strong> слишком широкое обещание, местами ощущение платформы “для всех и ни для кого”.</div></div><div class="list-item"><span>—</span><div><strong>Твой ход:</strong> контрастировать через фокус, trust и глубину на одном конкретном workflow.</div></div></div></article>
+            <article class="card comp-card"><div class="comp-top"><div><div class="comp-name">Competitor B</div><div class="comp-tagline">Enterprise-friendly игрок с хорошим sales motion.</div></div><span class="pill">Enterprise</span></div><div class="list"><div class="list-item"><span>—</span><div><strong>Позиционирование:</strong> контроль, безопасность, предсказуемость.</div></div><div class="list-item"><span>—</span><div><strong>Сила:</strong> легче заходит в крупные аккаунты благодаря языку compliance и procurement.</div></div><div class="list-item"><span>—</span><div><strong>Слабость:</strong> продукт выглядит надёжно, но медленно. Пользовательский восторг примерно на уровне налоговой формы.</div></div><div class="list-item"><span>—</span><div><strong>Твой ход:</strong> показать, что можно совместить speed + control, а не выбирать что-то одно.</div></div></div></article>
+            <article class="card comp-card"><div class="comp-top"><div><div class="comp-name">Competitor C</div><div class="comp-tagline">Нишевый продукт с лучшей глубиной под конкретный use case.</div></div><span class="pill">Specialist</span></div><div class="list"><div class="list-item"><span>—</span><div><strong>Позиционирование:</strong> “мы не платформа, мы решаем вот эту боль идеально”.</div></div><div class="list-item"><span>—</span><div><strong>Сила:</strong> хорошая retention-логика и понятный value realization.</div></div><div class="list-item"><span>—</span><div><strong>Слабость:</strong> тяжело расширять story beyond initial wedge.</div></div><div class="list-item"><span>—</span><div><strong>Твой ход:</strong> взять их ясность, но не застрять в маленьком TAM-нарративе.</div></div></div></article>
+          </div>
+        </section>
+        <section class="section section-soft" id="deep-dive">
+          <div class="section-header"><div><h3 class="section-title">Deep dive</h3><p class="section-subtitle">Кнопки переключают ракурс анализа: продукт, GTM, pricing и moat. Полезно, когда хочется не смешивать всё в один суп.</p></div><div class="toolbar"><button class="filter-btn active" data-panel="product">Product</button><button class="filter-btn" data-panel="gtm">GTM</button><button class="filter-btn" data-panel="pricing">Pricing</button><button class="filter-btn" data-panel="moat">Moat</button></div></div>
+          <div class="toggle-panel active" id="panel-product"><div class="two-col-note"><div class="card note-block"><h4>Что смотреть</h4><ul><li>Насколько понятен core workflow с первого экрана.</li><li>Есть ли доказательство качества: examples, benchmarks, outcomes.</li><li>Где продукт реально умнее, а где просто красиво описан.</li><li>Что происходит после wow-момента: onboarding, stickiness, data capture.</li></ul></div><div class="insight-callout"><strong>Наблюдение</strong><p class="muted">У большинства конкурентов сильнее маркетинг, чем product truth. Если твоя штука реально работает глубже, это надо показать не лозунгом, а цепочкой: input → decision → measurable outcome.</p></div></div></div>
+          <div class="toggle-panel" id="panel-gtm"><div class="two-col-note"><div class="card note-block"><h4>Что смотреть</h4><ul><li>Кто у них ICP на самом деле, а не в фантазиях founder deck.</li><li>Какие каналы тянут pipeline: founder-led, content, partnerships, outbound, product-led.</li><li>Есть ли повторяемый sales narrative или каждый раз магия на коленке.</li><li>Насколько легко им объяснить ROI за 30 секунд.</li></ul></div><div class="insight-callout"><strong>Наблюдение</strong><p class="muted">Часто побеждает не лучший продукт, а тот, у кого короче путь от “о, интересно” до “ок, давайте пилот”. Скучно, зато правда.</p></div></div></div>
+          <div class="toggle-panel" id="panel-pricing"><div class="two-col-note"><div class="card note-block"><h4>Что смотреть</h4><ul><li>Прозрачность цены: self-serve vs “book a demo and suffer”.</li><li>Связан ли pricing с value metric или просто copied SaaS pricing bingo.</li><li>Есть ли land-and-expand путь.</li><li>Насколько цена усиливает позиционирование, а не ломает его.</li></ul></div><div class="insight-callout"><strong>Наблюдение</strong><p class="muted">Если у конкурента нет ясного pricing logic, это часто означает, что и value narrative у него плавает. Хорошая новость для тебя.</p></div></div></div>
+          <div class="toggle-panel" id="panel-moat"><div class="two-col-note"><div class="card note-block"><h4>Что смотреть</h4><ul><li>Собирают ли они уникальные данные или просто вызывают тот же API, что все остальные.</li><li>Есть ли workflow lock-in и switching costs.</li><li>Улучшается ли продукт с ростом usage.</li><li>Что будет трудно скопировать через 12 месяцев.</li></ul></div><div class="insight-callout"><strong>Наблюдение</strong><p class="muted">UI почти всегда копируется быстрее, чем founders себе льстят. Data loop, integration depth и trust primitives — уже интереснее.</p></div></div></div>
+        </section>
+        <section class="section" id="takeaways">
+          <div class="section-header"><div><h3 class="section-title">Выводы и следующий ход</h3><p class="section-subtitle">Финальный блок, чтобы не закончить анализом ради анализа. Здесь должен быть список решений, а не только наблюдения.</p></div></div>
+          <div class="grid grid-2">
+            <div class="card featured note-block"><h4>Что делать</h4><ul><li>Сформулировать 1 главный wedge, где вы лучше не “вообще”, а измеримо.</li><li>Добавить proof layer: реальные кейсы, outcomes, workflow screenshots.</li><li>Отделить marketing noise competitors от тех, кто реально опасен в продукте и distribution.</li><li>Проверить, не повторяете ли вы тот же vague AI copy, что и все остальные.</li></ul></div>
+            <div class="card featured note-block"><h4>Что убрать</h4><ul><li>Лишние критерии без decision value.</li><li>Общие слова вроде “innovative”, “intelligent”, “end-to-end”.</li><li>Карточки ради карточек, если выводы не меняют стратегию.</li><li>Фальшивую точность в оценках, если за ними нет фактуры.</li></ul></div>
+          </div>
+          <div class="footer-note">Если захочешь, следующим сообщением могу сделать v2 уже с твоими реальными конкурентами, названиями, оценками и выводами под конкретный рынок.</div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const panels = document.querySelectorAll('.toggle-panel');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+      });
+    });
+    const navItems = document.querySelectorAll('.nav-item');
+    const sections = [...document.querySelectorAll('section[id]')];
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navItems.forEach(item => item.classList.toggle('active', item.getAttribute('href') === '#' + entry.target.id));
+        }
+      });
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0.01 });
+    sections.forEach(section => observer.observe(section));
+  </script>
+</body>
+</html>
